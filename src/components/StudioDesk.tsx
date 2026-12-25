@@ -873,7 +873,7 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                           maxLength={500}
                           value={configDraft.heroImageUrl}
                           onChange={(e) => updateConfigField('heroImageUrl', e.target.value)}
-                          placeholder="/assets/aistudio/profile_08a72984.jpg or https://..."
+                          placeholder="/assets/images/profile-portrait.jpg or https://..."
                           className="w-full rounded-lg border border-slate-300 px-3.5 py-2 font-mono text-xs focus:border-[#2563EB] focus:outline-none"
                         />
                         <div className="flex flex-wrap gap-2">

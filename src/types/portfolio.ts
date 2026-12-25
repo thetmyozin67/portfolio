@@ -2,7 +2,7 @@ export type SkillCategory = 'procurement' | 'warehouse' | 'sales';
 export type ExperienceLayout = 'split' | 'bullets';
 export type InquiryStatus = 'new' | 'reviewed' | 'archived';
 
-export const USER_PORTRAIT_PATH = '/assets/aistudio/profile_08a72984.jpg';
+export const USER_PORTRAIT_PATH = '/assets/images/profile-portrait.jpg';
 export const DEFAULT_DESK_IMAGE = '/src/assets/images/hero_operations_desk_1798172661872.jpg';
 export const DEFAULT_WAREHOUSE_IMAGE = '/src/assets/images/warehouse_dispatch_aisle_1798172662560.jpg';
 

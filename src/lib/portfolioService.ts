@@ -134,7 +134,15 @@ export function subscribeToPortfolio(
         if (snap.exists()) {
           configExists = true;
           const d = snap.data() as Partial<SiteConfig>;
-          config = { ...DEFAULT_SITE_CONFIG, ...d };
+          const normalizedHeroUrl =
+            d.heroImageUrl && d.heroImageUrl.endsWith('/profile_08a72984.jpg')
+              ? DEFAULT_SITE_CONFIG.heroImageUrl
+              : d.heroImageUrl;
+          config = {
+            ...DEFAULT_SITE_CONFIG,
+            ...d,
+            ...(normalizedHeroUrl !== undefined ? { heroImageUrl: normalizedHeroUrl } : {}),
+          };
         } else {
           configExists = false;
           config = DEFAULT_SITE_CONFIG;
