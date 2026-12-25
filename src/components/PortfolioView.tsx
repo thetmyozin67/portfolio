@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { submitInquiry } from '../lib/portfolioService';
 import {
+  resolveAssetUrl,
   SKILL_CATEGORY_META,
   type PortfolioData,
   type SkillCategory,
@@ -436,7 +437,7 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
                   </div>
                 ) : (
                   <img
-                    src={config.heroImageUrl}
+                    src={resolveAssetUrl(config.heroImageUrl)}
                     alt={`Portrait of ${config.name}`}
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
@@ -576,7 +577,7 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
                     ) : (
                       <>
                         <img
-                          src={config.warehouseImageUrl}
+                          src={resolveAssetUrl(config.warehouseImageUrl)}
                           alt="Organized warehouse operations aisle representing inventory control and accurate branch dispatch"
                           referrerPolicy="no-referrer"
                           onError={() => setWarehouseImgFailed(true)}

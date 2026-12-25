@@ -12,6 +12,19 @@ export const IMAGE_PRESETS = [
   { label: 'Warehouse Aisle', url: DEFAULT_WAREHOUSE_IMAGE },
 ] as const;
 
+export function resolveAssetUrl(url: string | undefined): string {
+  if (!url) return '';
+  if (url.startsWith('https://') || url.startsWith('http://') || url.startsWith('data:')) {
+    return url;
+  }
+  if (url.startsWith('/')) {
+    const base = import.meta.env.BASE_URL || './';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    return `${normalizedBase}${url.slice(1)}`;
+  }
+  return url;
+}
+
 export const FIELD_LIMITS = {
   name: 100,
   brandLabel: 60,

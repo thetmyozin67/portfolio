@@ -46,6 +46,7 @@ import {
 } from '../lib/portfolioService';
 import {
   IMAGE_PRESETS,
+  resolveAssetUrl,
   SKILL_CATEGORY_META,
   USER_PORTRAIT_PATH,
   type EducationItem,
@@ -687,7 +688,7 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                     <div className="mt-4 flex items-center gap-4">
                       <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                         <img
-                          src={data.config.heroImageUrl || USER_PORTRAIT_PATH}
+                          src={resolveAssetUrl(data.config.heroImageUrl || USER_PORTRAIT_PATH)}
                           alt="Current hero preview"
                           className="h-full w-full object-cover object-top"
                         />
@@ -857,7 +858,7 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                       <div className="h-36 w-28 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                         {configDraft.heroImageUrl ? (
                           <img
-                            src={configDraft.heroImageUrl}
+                            src={resolveAssetUrl(configDraft.heroImageUrl)}
                             alt="Hero portrait preview"
                             className="h-full w-full object-cover object-top"
                           />
