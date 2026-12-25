@@ -19,6 +19,7 @@ import {
   DEFAULT_EXPERIENCES,
   DEFAULT_HIGHLIGHTS,
   DEFAULT_LANGUAGES,
+  DEFAULT_PROJECTS,
   DEFAULT_SITE_CONFIG,
   DEFAULT_SKILLS,
   FIELD_LIMITS,
@@ -29,6 +30,7 @@ import {
   type InquiryStatus,
   type LanguageItem,
   type PortfolioData,
+  type ProjectItem,
   type SiteConfig,
   type SkillItem,
 } from '../types/portfolio';
@@ -81,6 +83,7 @@ function buildSiteConfigPayload(config: SiteConfig, uid: string) {
     showHighlights: Boolean(config.showHighlights),
     showExperience: Boolean(config.showExperience),
     showWarehouseBanner: Boolean(config.showWarehouseBanner),
+    showProjects: Boolean(config.showProjects),
     showSkills: Boolean(config.showSkills),
     showEducation: Boolean(config.showEducation),
     showLanguages: Boolean(config.showLanguages),
@@ -98,12 +101,13 @@ export function subscribeToPortfolio(
   let configExists = false;
   let highlights: HighlightItem[] = DEFAULT_HIGHLIGHTS;
   let experiences: ExperienceItem[] = DEFAULT_EXPERIENCES;
+  let projects: ProjectItem[] = DEFAULT_PROJECTS;
   let skills: SkillItem[] = DEFAULT_SKILLS;
   let education: EducationItem[] = DEFAULT_EDUCATION;
   let languages: LanguageItem[] = DEFAULT_LANGUAGES;
 
   let loadedCount = 0;
-  const totalStreams = 6;
+  const totalStreams = 7;
   const markLoaded = () => {
     loadedCount += 1;
     if (loadedCount >= totalStreams) {
@@ -116,6 +120,7 @@ export function subscribeToPortfolio(
       config,
       highlights: [...highlights].sort((a, b) => a.order - b.order),
       experiences: [...experiences].sort((a, b) => a.order - b.order),
+      projects: [...projects].sort((a, b) => a.order - b.order),
       skills: [...skills].sort((a, b) => a.order - b.order),
       education: [...education].sort((a, b) => a.order - b.order),
       languages: [...languages].sort((a, b) => a.order - b.order),
@@ -194,6 +199,7 @@ export function subscribeToPortfolio(
 
   unsubs.push(makeListSub<HighlightItem>('highlights', DEFAULT_HIGHLIGHTS, (v) => (highlights = v)));
   unsubs.push(makeListSub<ExperienceItem>('experiences', DEFAULT_EXPERIENCES, (v) => (experiences = v)));
+  unsubs.push(makeListSub<ProjectItem>('projects', DEFAULT_PROJECTS, (v) => (projects = v)));
   unsubs.push(makeListSub<SkillItem>('skills', DEFAULT_SKILLS, (v) => (skills = v)));
   unsubs.push(makeListSub<EducationItem>('education', DEFAULT_EDUCATION, (v) => (education = v)));
   unsubs.push(makeListSub<LanguageItem>('languages', DEFAULT_LANGUAGES, (v) => (languages = v)));
@@ -323,6 +329,82 @@ export async function deleteExperience(id: string): Promise<void> {
   }
 }
 
+export async function saveProject(item: ProjectItem, isNew: boolean): Promise<void> {
+  const uid = requireUid();
+  const ref = doc(db, 'projects', item.id);
+  const cleanHighlights = item.highlights
+    .map((h) => clampString(h, FIELD_LIMITS.projectHighlight))
+    .filter(Boolean)
+    .slice(0, FIELD_LIMITS.maxProjectHighlights);
+
+  const base = {
+    title: clampString(item.title, FIELD_LIMITS.projectTitle) || 'Sample Project',
+    organization: clampString(item.organization, FIELD_LIMITS.projectOrg),
+    period: clampString(item.period, FIELD_LIMITS.period),
+    category: item.category,
+    outcome: clampString(item.outcome, FIELD_LIMITS.projectOutcome),
+    summary: clampString(item.summary, FIELD_LIMITS.projectSummary) || 'Project overview.',
+    highlights: cleanHighlights,
+    imageUrl: sanitizeSafeUrl(item.imageUrl),
+    linkUrl: sanitizeSafeUrl(item.linkUrl),
+    linkLabel: clampString(item.linkLabel, FIELD_LIMITS.projectLinkLabel),
+    order: sanitizeOrder(item.order),
+    visible: Boolean(item.visible),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (isNew) {
+      await setDoc(ref, { ...base, ownerUid: uid, createdAt: serverTimestamp() });
+    } else {
+      await updateDoc(ref, base);
+    }
+  } catch (err) {
+    handleFirestoreError(
+      err,
+      isNew ? OperationType.CREATE : OperationType.UPDATE,
+      `projects/${item.id}`,
+    );
+  }
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'projects', id));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `projects/${id}`);
+  }
+}
+
+export async function seedDefaultProjects(): Promise<void> {
+  const uid = requireUid();
+  const batch = writeBatch(db);
+  for (const prj of DEFAULT_PROJECTS) {
+    batch.set(doc(db, 'projects', prj.id), {
+      title: prj.title,
+      organization: prj.organization,
+      period: prj.period,
+      category: prj.category,
+      outcome: prj.outcome,
+      summary: prj.summary,
+      highlights: prj.highlights,
+      imageUrl: prj.imageUrl,
+      linkUrl: prj.linkUrl,
+      linkLabel: prj.linkLabel,
+      order: prj.order,
+      visible: prj.visible,
+      ownerUid: uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+  try {
+    await batch.commit();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, 'seedDefaultProjects');
+  }
+}
+
 export async function saveSkill(item: SkillItem, isNew: boolean): Promise<void> {
   const uid = requireUid();
   const ref = doc(db, 'skills', item.id);
@@ -443,6 +525,26 @@ export async function seedDefaultPortfolio(): Promise<void> {
       bullets: exp.bullets,
       order: exp.order,
       visible: exp.visible,
+      ownerUid: uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  for (const prj of DEFAULT_PROJECTS) {
+    batch.set(doc(db, 'projects', prj.id), {
+      title: prj.title,
+      organization: prj.organization,
+      period: prj.period,
+      category: prj.category,
+      outcome: prj.outcome,
+      summary: prj.summary,
+      highlights: prj.highlights,
+      imageUrl: prj.imageUrl,
+      linkUrl: prj.linkUrl,
+      linkLabel: prj.linkLabel,
+      order: prj.order,
+      visible: prj.visible,
       ownerUid: uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),

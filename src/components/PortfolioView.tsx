@@ -22,6 +22,7 @@ import {
   resolveAssetUrl,
   SKILL_CATEGORY_META,
   type PortfolioData,
+  type ProjectItem,
   type SkillCategory,
 } from '../types/portfolio';
 
@@ -64,10 +65,12 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
-  const { config, highlights, experiences, skills, education, languages } = data;
+  const { config, highlights, experiences, projects, skills, education, languages } = data;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('about');
+  const [projectFilter, setProjectFilter] = useState<'all' | SkillCategory>('all');
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [skillFilter, setSkillFilter] = useState<'all' | SkillCategory>('all');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -93,12 +96,19 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
   }, [config.warehouseImageUrl]);
 
   const visibleExperiences = experiences.filter((e) => e.visible);
+  const visibleProjects = projects.filter((p) => p.visible);
   const visibleSkills = skills.filter((s) => s.visible);
   const visibleEducation = education.filter((e) => e.visible);
+
+  const filteredProjects =
+    projectFilter === 'all'
+      ? visibleProjects
+      : visibleProjects.filter((p) => p.category === projectFilter);
 
   const navLinks = [
     { id: 'about', label: 'About', show: true },
     { id: 'experience', label: 'Experience', show: config.showExperience && visibleExperiences.length > 0 },
+    { id: 'projects', label: 'Projects', show: config.showProjects && visibleProjects.length > 0 },
     { id: 'skills', label: 'Skills', show: config.showSkills && visibleSkills.length > 0 },
     {
       id: 'education',
@@ -130,13 +140,17 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+      if (event.key === 'Escape') {
+        if (selectedProject) {
+          setSelectedProject(null);
+        } else if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, selectedProject]);
 
   const showToast = (msg: string, duration = 2400) => {
     setToastMessage(msg);
@@ -602,6 +616,129 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
           </section>
         )}
 
+        {/* Projects & Samples */}
+        {config.showProjects && visibleProjects.length > 0 && (
+          <section
+            id="projects"
+            className="border-b border-slate-200 bg-white py-16 sm:py-20 lg:py-24"
+          >
+            <div className="mx-auto max-w-6xl px-6 lg:px-8">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-xl">
+                  <p className="text-sm font-medium text-[#2563EB]">Selected Work</p>
+                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance]">
+                    Sample Projects
+                  </h2>
+                  <p className="mt-3 text-base text-slate-600">
+                    Practical procurement trackers, warehouse quality workflows, and field sales
+                    initiatives showcasing how daily operations stay organized and measurable.
+                  </p>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Filter projects by category"
+                  className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1"
+                >
+                  {SKILL_FILTERS.map((filter) => {
+                    const active = projectFilter === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setProjectFilter(filter.id)}
+                        aria-pressed={active}
+                        className={`min-h-[40px] rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                          active
+                            ? 'bg-white text-[#1E3A8A] shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {filter.id === 'all' ? 'All Projects' : filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {filteredProjects.length > 0 ? (
+                <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {filteredProjects.map((project, idx) => (
+                    <article
+                      key={project.id}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-150 hover:border-blue-300"
+                    >
+                      {project.imageUrl && (
+                        <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-slate-50">
+                          <img
+                            src={resolveAssetUrl(project.imageUrl)}
+                            alt={project.title}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                            <span className="font-mono text-[#2563EB] tabular-nums">
+                              {String(idx + 1).padStart(2, '0')}.
+                            </span>
+                            <span>{SKILL_CATEGORY_META[project.category].label}</span>
+                            {project.organization && (
+                              <>
+                                <span aria-hidden="true" className="text-slate-300">
+                                  ·
+                                </span>
+                                <span>{project.organization}</span>
+                              </>
+                            )}
+                            {project.period && (
+                              <>
+                                <span aria-hidden="true" className="text-slate-300">
+                                  ·
+                                </span>
+                                <span className="tabular-nums">{project.period}</span>
+                              </>
+                            )}
+                          </div>
+
+                          <h3 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">
+                            {project.title}
+                          </h3>
+
+                          <p className="mt-2.5 text-sm leading-[1.65] text-slate-600">
+                            {project.summary}
+                          </p>
+                        </div>
+
+                        <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+                          <span className="truncate text-xs font-medium text-[#1E3A8A]">
+                            {project.outcome || 'Operational workflow'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#2563EB] whitespace-nowrap transition-colors hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-sm"
+                          >
+                            <span>View Details</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                  No projects found in this category yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
         {/* Skills & Tools */}
         {config.showSkills && visibleSkills.length > 0 && (
           <section
@@ -991,6 +1128,127 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
           </div>
         </div>
       </footer>
+
+      {/* Accessible Project Detail Modal */}
+      {selectedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px]"
+            onClick={() => setSelectedProject(null)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
+            {selectedProject.imageUrl && (
+              <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-slate-50">
+                <img
+                  src={resolveAssetUrl(selectedProject.imageUrl)}
+                  alt={selectedProject.title}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            )}
+
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <span className="font-medium text-[#2563EB]">
+                      {SKILL_CATEGORY_META[selectedProject.category].label}
+                    </span>
+                    {selectedProject.organization && (
+                      <>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span>{selectedProject.organization}</span>
+                      </>
+                    )}
+                    {selectedProject.period && (
+                      <>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="font-mono tabular-nums">{selectedProject.period}</span>
+                      </>
+                    )}
+                  </div>
+                  <h3
+                    id="project-modal-title"
+                    className="mt-2 text-2xl font-bold tracking-tight text-slate-900"
+                  >
+                    {selectedProject.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Close project details"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <p className="mt-5 font-serif text-base leading-[1.7] text-slate-700">
+                {selectedProject.summary}
+              </p>
+
+              {selectedProject.outcome && (
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="text-xs font-medium text-slate-500">Key Outcome</p>
+                  <p className="mt-1 text-sm font-semibold text-[#1E3A8A]">
+                    {selectedProject.outcome}
+                  </p>
+                </div>
+              )}
+
+              {selectedProject.highlights.length > 0 && (
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="text-xs font-medium text-slate-500">Work Highlights</p>
+                  <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">
+                    {selectedProject.highlights.map((bullet, idx) => (
+                      <li key={`${selectedProject.id}-mh-${idx}`} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]"
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+                {selectedProject.linkUrl && (
+                  <a
+                    href={selectedProject.linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                  >
+                    <span>{selectedProject.linkLabel || 'Open Sample'}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Accessible Copy Toast */}
       <div

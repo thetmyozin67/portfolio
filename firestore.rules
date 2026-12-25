@@ -73,6 +73,7 @@ service cloud.firestore {
         && data.showHighlights is bool
         && data.showExperience is bool
         && data.showWarehouseBanner is bool
+        && (!('showProjects' in data) || data.showProjects is bool)
         && data.showSkills is bool
         && data.showEducation is bool
         && data.showLanguages is bool
@@ -88,7 +89,7 @@ service cloud.firestore {
         'heroImageUrl', 'warehouseImageUrl', 'warehouseCaption',
         'email', 'primaryPhone', 'secondaryPhone',
         'contactHeading', 'contactLead', 'footerNote',
-        'showHighlights', 'showExperience', 'showWarehouseBanner',
+        'showHighlights', 'showExperience', 'showWarehouseBanner', 'showProjects',
         'showSkills', 'showEducation', 'showLanguages', 'showContact',
         'updatedByUid', 'updatedAt'
       ];
@@ -165,6 +166,26 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidProject(data) {
+      return isValidRequiredString(data.title, 1, 120)
+        && isValidOptionalString(data.organization, 100)
+        && isValidOptionalString(data.period, 60)
+        && data.category in ['procurement', 'warehouse', 'sales']
+        && isValidOptionalString(data.outcome, 80)
+        && isValidRequiredString(data.summary, 1, 600)
+        && data.highlights is list
+        && data.highlights.size() <= 8
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 300))
+        && isValidSafeUrl(data.imageUrl, 500)
+        && isValidSafeUrl(data.linkUrl, 500)
+        && isValidOptionalString(data.linkLabel, 60)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.visible is bool
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ---- Portfolio Site Config (public read, owner write) ----
     match /siteConfig/{configId} {
       allow get: if isValidId(configId) && configId == 'main';
@@ -187,7 +208,7 @@ service cloud.firestore {
           'heroImageUrl', 'warehouseImageUrl', 'warehouseCaption',
           'email', 'primaryPhone', 'secondaryPhone',
           'contactHeading', 'contactLead', 'footerNote',
-          'showHighlights', 'showExperience', 'showWarehouseBanner',
+          'showHighlights', 'showExperience', 'showWarehouseBanner', 'showProjects',
           'showSkills', 'showEducation', 'showLanguages', 'showContact',
           'updatedByUid', 'updatedAt'
         ]);
@@ -330,6 +351,43 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'proficiency', 'order', 'updatedAt']);
 
       allow delete: if isDeskOwner() && isValidId(langId);
+    }
+
+    // ---- Projects / Sample Work (public read, owner write) ----
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(projectId)
+        && incoming().keys().hasAll([
+          'title', 'organization', 'period', 'category', 'outcome', 'summary',
+          'highlights', 'imageUrl', 'linkUrl', 'linkLabel',
+          'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'title', 'organization', 'period', 'category', 'outcome', 'summary',
+          'highlights', 'imageUrl', 'linkUrl', 'linkLabel',
+          'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidProject(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'organization', 'period', 'category', 'outcome', 'summary',
+          'highlights', 'imageUrl', 'linkUrl', 'linkLabel',
+          'order', 'visible', 'updatedAt'
+        ]);
+
+      allow delete: if isDeskOwner() && isValidId(projectId);
     }
 
     // ---- Visitor Inquiries Inbox (public create with strict validation; owner-only read/update/delete) ----

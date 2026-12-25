@@ -92,6 +92,13 @@ export const FIELD_LIMITS = {
   eduDetail: 300,
   langName: 60,
   langProficiency: 60,
+  projectTitle: 120,
+  projectOrg: 100,
+  projectOutcome: 80,
+  projectSummary: 600,
+  projectHighlight: 300,
+  maxProjectHighlights: 8,
+  projectLinkLabel: 60,
   senderName: 100,
   senderContact: 120,
   message: 1500,
@@ -116,6 +123,7 @@ export interface SiteConfig {
   showHighlights: boolean;
   showExperience: boolean;
   showWarehouseBanner: boolean;
+  showProjects: boolean;
   showSkills: boolean;
   showEducation: boolean;
   showLanguages: boolean;
@@ -198,10 +206,30 @@ export interface InquiryItem {
   updatedAt?: { seconds: number; nanoseconds: number } | null;
 }
 
+export interface ProjectItem {
+  id: string;
+  title: string;
+  organization: string;
+  period: string;
+  category: SkillCategory;
+  outcome: string;
+  summary: string;
+  highlights: string[];
+  imageUrl: string;
+  linkUrl: string;
+  linkLabel: string;
+  order: number;
+  visible: boolean;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export interface PortfolioData {
   config: SiteConfig;
   highlights: HighlightItem[];
   experiences: ExperienceItem[];
+  projects: ProjectItem[];
   skills: SkillItem[];
   education: EducationItem[];
   languages: LanguageItem[];
@@ -254,6 +282,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   showHighlights: true,
   showExperience: true,
   showWarehouseBanner: true,
+  showProjects: true,
   showSkills: true,
   showEducation: true,
   showLanguages: true,
@@ -367,10 +396,94 @@ export const DEFAULT_LANGUAGES: LanguageItem[] = [
   { id: 'lang-en', name: 'English', proficiency: 'Intermediate', order: 1 },
 ];
 
+export const DEFAULT_PROJECTS: ProjectItem[] = [
+  {
+    id: 'prj-procurement-tracker',
+    title: 'Office Supply Procurement & Cost Tracker',
+    organization: 'C4E',
+    period: '2025 – Present',
+    category: 'procurement',
+    outcome: 'Odoo ERP & Google Sheets',
+    summary:
+      'Structured supplier comparison records, purchase order tracking, and monthly supply budget logs to source quality office essentials at competitive prices.',
+    highlights: [
+      'Direct supplier quotation tracking across recurring office supply categories.',
+      'Centralized daily usage and purchase history in Odoo ERP and Google Sheets.',
+      'Clear restock thresholds to prevent urgent high-cost spot purchases.',
+    ],
+    imageUrl: '',
+    linkUrl: '',
+    linkLabel: '',
+    order: 0,
+    visible: true,
+  },
+  {
+    id: 'prj-qc-return-log',
+    title: 'Warehouse Incoming QC & Defect Return Log',
+    organization: 'C4E',
+    period: '2025 – Present',
+    category: 'warehouse',
+    outcome: 'Zero unlogged defects',
+    summary:
+      'Standardized receiving checklist for inspecting incoming supplier deliveries, reporting defective items for exchange or return, and updating verified stock counts.',
+    highlights: [
+      'Quantity and condition verification performed on every incoming delivery.',
+      'Clear defect notes and supplier exchange/return follow-up documentation.',
+      'Clean separation between quality-compliant inventory and hold/return items.',
+    ],
+    imageUrl: '',
+    linkUrl: '',
+    linkLabel: '',
+    order: 1,
+    visible: true,
+  },
+  {
+    id: 'prj-branch-dispatch',
+    title: 'Branch Store Dispatch Documentation Workflow',
+    organization: 'C4E',
+    period: '2025 – Present',
+    category: 'warehouse',
+    outcome: 'Accurate branch stock',
+    summary:
+      'End-to-end dispatch sheet process connecting branch store requisitions with warehouse picking, item counts, and handover confirmation to prevent stock discrepancies.',
+    highlights: [
+      'Verified packing and dispatch logs matched against branch requests.',
+      'Double-check handover confirmation prior to branch transport.',
+      'Daily movement summaries synced for clear end-of-month reconciliation.',
+    ],
+    imageUrl: '',
+    linkUrl: '',
+    linkLabel: '',
+    order: 2,
+    visible: true,
+  },
+  {
+    id: 'prj-subdealer-expansion',
+    title: 'Sub-Dealer Territory Expansion Program',
+    organization: 'Y Agro Solution Co., Ltd',
+    period: 'Dec 2023 – Jan 2025',
+    category: 'sales',
+    outcome: '15 new sub-dealers',
+    summary:
+      'Systematic field outreach, price negotiation, and relationship-building plan that grew the sub-dealer network across competitive territories while hitting monthly targets.',
+    highlights: [
+      'Identified and onboarded 15 new sub-dealers in competitive territories.',
+      'Consistent follow-up visits focused on long-term partner trust.',
+      'Met monthly territory sales targets through structured planning.',
+    ],
+    imageUrl: '',
+    linkUrl: '',
+    linkLabel: '',
+    order: 3,
+    visible: true,
+  },
+];
+
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   config: DEFAULT_SITE_CONFIG,
   highlights: DEFAULT_HIGHLIGHTS,
   experiences: DEFAULT_EXPERIENCES,
+  projects: DEFAULT_PROJECTS,
   skills: DEFAULT_SKILLS,
   education: DEFAULT_EDUCATION,
   languages: DEFAULT_LANGUAGES,

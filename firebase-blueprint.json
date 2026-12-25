@@ -23,6 +23,7 @@
         "showHighlights": { "type": "boolean" },
         "showExperience": { "type": "boolean" },
         "showWarehouseBanner": { "type": "boolean" },
+        "showProjects": { "type": "boolean" },
         "showSkills": { "type": "boolean" },
         "showEducation": { "type": "boolean" },
         "showLanguages": { "type": "boolean" },
@@ -49,6 +50,7 @@
         "showHighlights",
         "showExperience",
         "showWarehouseBanner",
+        "showProjects",
         "showSkills",
         "showEducation",
         "showLanguages",
@@ -170,6 +172,45 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["senderName", "senderContact", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Sample project or operational case study showcased on the public portfolio and managed via Studio Desk.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "organization": { "type": "string", "maxLength": 100 },
+        "period": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["procurement", "warehouse", "sales"] },
+        "outcome": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "highlights": { "type": "array", "description": "Up to 8 concise bullet strings." },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "linkLabel": { "type": "string", "maxLength": 60 },
+        "order": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "organization",
+        "period",
+        "category",
+        "outcome",
+        "summary",
+        "highlights",
+        "imageUrl",
+        "linkUrl",
+        "linkLabel",
+        "order",
+        "visible",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -184,6 +225,10 @@
     "/experiences/{expId}": {
       "schema": { "$ref": "#/entities/Experience" },
       "description": "Public work experience entries."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Public sample projects and case studies managed via Studio Desk."
     },
     "/skills/{skillId}": {
       "schema": { "$ref": "#/entities/Skill" },

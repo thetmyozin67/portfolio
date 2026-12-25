@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FolderKanban,
   GraduationCap,
   Inbox,
   LayoutDashboard,
@@ -33,14 +34,17 @@ import {
   deleteHighlight,
   deleteInquiry,
   deleteLanguage,
+  deleteProject,
   deleteSkill,
   saveEducation,
   saveExperience,
   saveHighlight,
   saveLanguage,
+  saveProject,
   saveSiteConfig,
   saveSkill,
   seedDefaultPortfolio,
+  seedDefaultProjects,
   subscribeToInquiries,
   updateInquiryStatus,
 } from '../lib/portfolioService';
@@ -57,6 +61,7 @@ import {
   type InquiryStatus,
   type LanguageItem,
   type PortfolioData,
+  type ProjectItem,
   type SiteConfig,
   type SkillCategory,
   type SkillItem,
@@ -67,6 +72,7 @@ type DeskTab =
   | 'profile'
   | 'highlights'
   | 'experience'
+  | 'projects'
   | 'skills'
   | 'education'
   | 'contact'
@@ -84,6 +90,7 @@ const DESK_NAV: { id: DeskTab; label: string; icon: typeof LayoutDashboard }[] =
   { id: 'profile', label: 'Profile & Hero', icon: UserCircle },
   { id: 'highlights', label: 'Highlights', icon: Sparkles },
   { id: 'experience', label: 'Experience', icon: Briefcase },
+  { id: 'projects', label: 'Projects', icon: FolderKanban },
   { id: 'skills', label: 'Skills & Tools', icon: Layers },
   { id: 'education', label: 'Education & Lang', icon: GraduationCap },
   { id: 'contact', label: 'Contact & Layout', icon: Settings2 },
@@ -110,6 +117,22 @@ const EMPTY_EXPERIENCE: ExperienceItem = {
   splitRightTitle: '',
   splitRightBody: '',
   bullets: [''],
+  order: 0,
+  visible: true,
+};
+
+const EMPTY_PROJECT: ProjectItem = {
+  id: '',
+  title: '',
+  organization: '',
+  period: '',
+  category: 'procurement',
+  outcome: '',
+  summary: '',
+  highlights: [''],
+  imageUrl: '',
+  linkUrl: '',
+  linkLabel: '',
   order: 0,
   visible: true,
 };
@@ -190,6 +213,7 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
   // Entity editors
   const [highlightDraft, setHighlightDraft] = useState<HighlightItem | null>(null);
   const [expDraft, setExpDraft] = useState<ExperienceItem | null>(null);
+  const [projectDraft, setProjectDraft] = useState<ProjectItem | null>(null);
   const [skillDraft, setSkillDraft] = useState<SkillItem | null>(null);
   const [eduDraft, setEduDraft] = useState<EducationItem | null>(null);
   const [langDraft, setLangDraft] = useState<LanguageItem | null>(null);
@@ -630,21 +654,21 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                     </p>
                   </div>
                   <div className="p-5">
+                    <p className="text-xs font-medium text-slate-500">Projects</p>
+                    <p className="mt-2 font-mono text-2xl font-semibold text-[#1E3A8A] tabular-nums">
+                      {data.projects.length}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {data.projects.filter((p) => p.visible).length} visible
+                    </p>
+                  </div>
+                  <div className="p-5">
                     <p className="text-xs font-medium text-slate-500">Skills &amp; Tools</p>
                     <p className="mt-2 font-mono text-2xl font-semibold text-[#1E3A8A] tabular-nums">
                       {data.skills.length}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {data.skills.filter((s) => s.visible).length} visible
-                    </p>
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs font-medium text-slate-500">Education</p>
-                    <p className="mt-2 font-mono text-2xl font-semibold text-[#1E3A8A] tabular-nums">
-                      {data.education.length}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {data.languages.length} languages
                     </p>
                   </div>
                   <div className="p-5">
@@ -665,6 +689,7 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                       {[
                         { tab: 'profile' as DeskTab, title: 'Profile & Hero Photo', sub: 'Name, bio, tagline, portrait image' },
                         { tab: 'experience' as DeskTab, title: 'Work Experience', sub: 'Add, hide, reorder, or edit roles' },
+                        { tab: 'projects' as DeskTab, title: 'Sample Projects', sub: 'Showcase case studies & links' },
                         { tab: 'skills' as DeskTab, title: 'Skills & Tools', sub: 'Organize procurement, QC & sales skills' },
                         { tab: 'contact' as DeskTab, title: 'Contact & Section Toggles', sub: 'Phone, email & page section visibility' },
                       ].map((row) => (
@@ -1375,6 +1400,332 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
               </div>
             )}
 
+            {/* PROJECTS TAB */}
+            {activeTab === 'projects' && (
+              <div className="space-y-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                      Sample Projects
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Manage operational case studies, trackers, sample links, visibility, and
+                      display order.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {data.isFromDatabase && data.projects.length === 0 && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() =>
+                          runAction(seedDefaultProjects, 'Sample projects loaded into database.')
+                        }
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-[#1E3A8A] hover:bg-blue-100 disabled:opacity-60"
+                      >
+                        <Database className="h-4 w-4" aria-hidden="true" />
+                        <span>Load Sample Projects</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProjectDraft({
+                          ...EMPTY_PROJECT,
+                          id: createSafeId('prj'),
+                          order: data.projects.length,
+                        })
+                      }
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-medium text-white hover:bg-[#2563EB]"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <span>Add Project</span>
+                    </button>
+                  </div>
+                </div>
+
+                {projectDraft && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const isNew = !data.projects.some((p) => p.id === projectDraft.id);
+                      await ensureDatabaseSeededIfEmpty();
+                      await runAction(() => saveProject(projectDraft, isNew), 'Project saved.');
+                      setProjectDraft(null);
+                    }}
+                    className="space-y-4 rounded-2xl border border-blue-200 bg-white p-6"
+                  >
+                    <h2 className="text-base font-semibold text-slate-900">
+                      {data.projects.some((p) => p.id === projectDraft.id)
+                        ? 'Edit Project'
+                        : 'New Sample Project'}
+                    </h2>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        required
+                        maxLength={120}
+                        placeholder="Project Title"
+                        value={projectDraft.title}
+                        onChange={(e) =>
+                          setProjectDraft({ ...projectDraft, title: e.target.value })
+                        }
+                        className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none sm:col-span-2"
+                      />
+                      <input
+                        type="text"
+                        maxLength={100}
+                        placeholder="Organization (e.g. C4E)"
+                        value={projectDraft.organization}
+                        onChange={(e) =>
+                          setProjectDraft({ ...projectDraft, organization: e.target.value })
+                        }
+                        className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        maxLength={60}
+                        placeholder="Period (e.g. 2025 – Present)"
+                        value={projectDraft.period}
+                        onChange={(e) =>
+                          setProjectDraft({ ...projectDraft, period: e.target.value })
+                        }
+                        className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      />
+                      <select
+                        value={projectDraft.category}
+                        onChange={(e) =>
+                          setProjectDraft({
+                            ...projectDraft,
+                            category: e.target.value as SkillCategory,
+                          })
+                        }
+                        className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      >
+                        {(Object.keys(SKILL_CATEGORY_META) as SkillCategory[]).map((cat) => (
+                          <option key={cat} value={cat}>
+                            {SKILL_CATEGORY_META[cat].title}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        maxLength={80}
+                        placeholder="Key Outcome (e.g. 15 new sub-dealers)"
+                        value={projectDraft.outcome}
+                        onChange={(e) =>
+                          setProjectDraft({ ...projectDraft, outcome: e.target.value })
+                        }
+                        className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">Summary</label>
+                      <textarea
+                        rows={3}
+                        required
+                        maxLength={600}
+                        placeholder="Short overview of what this project or workflow accomplished..."
+                        value={projectDraft.summary}
+                        onChange={(e) =>
+                          setProjectDraft({ ...projectDraft, summary: e.target.value })
+                        }
+                        className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">
+                        Highlights (one per line, max 8)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={projectDraft.highlights.join('\n')}
+                        onChange={(e) =>
+                          setProjectDraft({
+                            ...projectDraft,
+                            highlights: e.target.value.split('\n').slice(0, 8),
+                          })
+                        }
+                        placeholder="Verified incoming shipments before logging into inventory..."
+                        className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600">
+                          Image URL (optional)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={500}
+                          placeholder="https://... or /assets/images/..."
+                          value={projectDraft.imageUrl}
+                          onChange={(e) =>
+                            setProjectDraft({ ...projectDraft, imageUrl: e.target.value })
+                          }
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 font-mono text-xs focus:border-[#2563EB] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600">
+                          Sample Link URL (optional)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={500}
+                          placeholder="https://docs.google.com/..."
+                          value={projectDraft.linkUrl}
+                          onChange={(e) =>
+                            setProjectDraft({ ...projectDraft, linkUrl: e.target.value })
+                          }
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 font-mono text-xs focus:border-[#2563EB] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600">
+                          Link Button Label
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={60}
+                          placeholder="Open Sample Sheet"
+                          value={projectDraft.linkLabel}
+                          onChange={(e) =>
+                            setProjectDraft({ ...projectDraft, linkLabel: e.target.value })
+                          }
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E3A8A]"
+                      >
+                        Save Project
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setProjectDraft(null)}
+                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="space-y-3">
+                  {data.projects.map((project, idx) => (
+                    <div
+                      key={project.id}
+                      className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 sm:flex-row sm:items-center sm:justify-between ${
+                        project.visible
+                          ? 'border-slate-200'
+                          : 'border-dashed border-slate-300 opacity-70'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs text-slate-500">
+                          {SKILL_CATEGORY_META[project.category].label}
+                          {project.organization && ` · ${project.organization}`}
+                          {project.period && ` · ${project.period}`}
+                          {!project.visible && ' · Hidden'}
+                        </p>
+                        <p className="mt-0.5 truncate text-base font-semibold text-slate-900">
+                          {project.title}
+                        </p>
+                        {project.outcome && (
+                          <p className="mt-0.5 text-xs font-medium text-[#1E3A8A]">
+                            {project.outcome}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={async () => {
+                            await ensureDatabaseSeededIfEmpty();
+                            await runAction(
+                              () => saveProject({ ...project, visible: !project.visible }, false),
+                              project.visible
+                                ? 'Project hidden from live site.'
+                                : 'Project shown on live site.',
+                            );
+                          }}
+                          aria-label={project.visible ? 'Hide project' : 'Show project'}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        >
+                          {project.visible ? (
+                            <Eye className="h-4 w-4" />
+                          ) : (
+                            <EyeOff className="h-4 w-4" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === 0 || saving}
+                          onClick={() => moveItemOrder(data.projects, idx, -1, saveProject)}
+                          aria-label="Move up"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === data.projects.length - 1 || saving}
+                          onClick={() => moveItemOrder(data.projects, idx, 1, saveProject)}
+                          aria-label="Move down"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setProjectDraft(project)}
+                          aria-label="Edit project"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-[#2563EB] hover:text-[#1E3A8A]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={async () => {
+                            await ensureDatabaseSeededIfEmpty();
+                            await runAction(() => deleteProject(project.id), 'Project deleted.');
+                          }}
+                          aria-label="Delete project"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {data.projects.length === 0 && (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                      <FolderKanban className="mx-auto h-8 w-8 text-slate-300" aria-hidden="true" />
+                      <p className="mt-3 text-sm font-medium text-slate-700">
+                        No sample projects yet
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Click “Load Sample Projects” to add 4 ready-to-edit case studies, or add
+                        your own.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* SKILLS TAB */}
             {activeTab === 'skills' && (
               <div className="space-y-6">
@@ -1937,6 +2288,12 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                       description="Wide architectural banner below experience cards"
                       checked={configDraft.showWarehouseBanner}
                       onChange={(v) => updateConfigField('showWarehouseBanner', v)}
+                    />
+                    <ToggleRow
+                      label="Sample Projects"
+                      description="Filterable project showcase and case study modal"
+                      checked={configDraft.showProjects}
+                      onChange={(v) => updateConfigField('showProjects', v)}
                     />
                     <ToggleRow
                       label="Skills & Tools"
