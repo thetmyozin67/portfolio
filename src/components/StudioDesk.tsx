@@ -45,6 +45,7 @@ import {
   updateInquiryStatus,
 } from '../lib/portfolioService';
 import {
+  formatAgeDisplay,
   IMAGE_PRESETS,
   resolveAssetUrl,
   SKILL_CATEGORY_META,
@@ -821,14 +822,24 @@ export function StudioDesk({ data, user, authReady, onViewSite }: StudioDeskProp
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700">Age Label</label>
+                      <label className="block text-xs font-medium text-slate-700">
+                        Date of Birth (auto-calculates age)
+                      </label>
                       <input
-                        type="text"
+                        type="date"
                         maxLength={40}
-                        value={configDraft.ageLabel}
+                        value={/^\d{4}-\d{2}-\d{2}$/.test(configDraft.ageLabel) ? configDraft.ageLabel : ''}
                         onChange={(e) => updateConfigField('ageLabel', e.target.value)}
                         className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563EB] focus:outline-none"
                       />
+                      {configDraft.ageLabel && (
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Displayed on site as:{' '}
+                          <span className="font-medium text-[#1E3A8A]">
+                            {formatAgeDisplay(configDraft.ageLabel)}
+                          </span>
+                        </p>
+                      )}
                     </div>
                   </div>
 

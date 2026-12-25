@@ -3,12 +3,10 @@ export type ExperienceLayout = 'split' | 'bullets';
 export type InquiryStatus = 'new' | 'reviewed' | 'archived';
 
 export const USER_PORTRAIT_PATH = '/assets/images/profile-portrait.jpg';
-export const DEFAULT_DESK_IMAGE = '/src/assets/images/hero_operations_desk_1798172661872.jpg';
 export const DEFAULT_WAREHOUSE_IMAGE = '/src/assets/images/warehouse_dispatch_aisle_1798172662560.jpg';
 
 export const IMAGE_PRESETS = [
   { label: 'My Portrait', url: USER_PORTRAIT_PATH },
-  { label: 'Operations Desk', url: DEFAULT_DESK_IMAGE },
   { label: 'Warehouse Aisle', url: DEFAULT_WAREHOUSE_IMAGE },
 ] as const;
 
@@ -23,6 +21,44 @@ export function resolveAssetUrl(url: string | undefined): string {
     return `${normalizedBase}${url.slice(1)}`;
   }
   return url;
+}
+
+export const DEFAULT_BIRTH_DATE = '2001-04-13';
+
+export function formatAgeDisplay(value: string | undefined, now: Date = new Date()): string {
+  const raw = (value ?? '').trim();
+  if (!raw) return '';
+
+  let year: number | null = null;
+  let month: number | null = null; // 0-indexed
+  let day: number | null = null;
+
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    year = Number(isoMatch[1]);
+    month = Number(isoMatch[2]) - 1;
+    day = Number(isoMatch[3]);
+  } else if (/\b\d{4}\b/.test(raw)) {
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) {
+      year = parsed.getFullYear();
+      month = parsed.getMonth();
+      day = parsed.getDate();
+    }
+  }
+
+  if (year !== null && month !== null && day !== null && year >= 1900 && year <= now.getFullYear()) {
+    let age = now.getFullYear() - year;
+    const monthDiff = now.getMonth() - month;
+    if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < day)) {
+      age -= 1;
+    }
+    if (age >= 0 && age <= 130) {
+      return `${age} years old`;
+    }
+  }
+
+  return raw;
 }
 
 export const FIELD_LIMITS = {
@@ -201,7 +237,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   brandLabel: 'U Thet Myo Zin',
   tagline: 'Office Supply Admin | Warehouse Operations | Field Sales',
   location: 'Thamine, Yangon Region, Myanmar',
-  ageLabel: '24 years old',
+  ageLabel: DEFAULT_BIRTH_DATE,
   summary:
     'Detail-oriented and versatile operations and sales professional experienced in budget-conscious supplier sourcing, Odoo ERP and Google Sheets inventory management, quality control (QC), and building strong business relationships.',
   heroImageUrl: USER_PORTRAIT_PATH,

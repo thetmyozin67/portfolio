@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { submitInquiry } from '../lib/portfolioService';
 import {
+  formatAgeDisplay,
   resolveAssetUrl,
   SKILL_CATEGORY_META,
   type PortfolioData,
@@ -228,6 +229,7 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
 
   const isPortraitPhoto =
     config.heroImageUrl.includes('profile_') || config.heroImageUrl.toLowerCase().includes('portrait');
+  const computedAge = formatAgeDisplay(config.ageLabel);
 
   return (
     <div id="top" className="min-h-screen bg-white text-slate-900">
@@ -355,12 +357,12 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
                     <MapPin className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
                     <span>{config.location}</span>
                   </span>
-                  {config.ageLabel && (
+                  {computedAge && (
                     <>
                       <span aria-hidden="true" className="text-slate-300">
                         ·
                       </span>
-                      <span className="tabular-nums">{config.ageLabel}</span>
+                      <span className="tabular-nums">{computedAge}</span>
                     </>
                   )}
                 </div>
@@ -746,11 +748,11 @@ export function PortfolioView({ data, onOpenDesk }: PortfolioViewProps) {
                             {config.location}
                           </dd>
                         </div>
-                        {config.ageLabel && (
+                        {computedAge && (
                           <div className="py-3.5 pb-0">
                             <dt className="text-xs font-medium text-slate-500">Age</dt>
                             <dd className="mt-1 text-sm font-medium text-slate-900 tabular-nums">
-                              {config.ageLabel}
+                              {computedAge}
                             </dd>
                           </div>
                         )}

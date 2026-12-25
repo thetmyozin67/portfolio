@@ -138,10 +138,13 @@ export function subscribeToPortfolio(
             d.heroImageUrl && d.heroImageUrl.endsWith('/profile_08a72984.jpg')
               ? DEFAULT_SITE_CONFIG.heroImageUrl
               : d.heroImageUrl;
+          const normalizedAgeLabel =
+            d.ageLabel === '24 years old' ? DEFAULT_SITE_CONFIG.ageLabel : d.ageLabel;
           config = {
             ...DEFAULT_SITE_CONFIG,
             ...d,
             ...(normalizedHeroUrl !== undefined ? { heroImageUrl: normalizedHeroUrl } : {}),
+            ...(normalizedAgeLabel !== undefined ? { ageLabel: normalizedAgeLabel } : {}),
           };
         } else {
           configExists = false;
