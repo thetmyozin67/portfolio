@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public portfolio configuration, profile identity, imagery, contact info, and section visibility toggles controlled via Studio Desk.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "brandLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ageLabel": { "type": "string", "maxLength": 40 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "warehouseImageUrl": { "type": "string", "maxLength": 500 },
+        "warehouseCaption": { "type": "string", "maxLength": 240 },
+        "email": { "type": "string", "maxLength": 120 },
+        "primaryPhone": { "type": "string", "maxLength": 40 },
+        "secondaryPhone": { "type": "string", "maxLength": 40 },
+        "contactHeading": { "type": "string", "maxLength": 100 },
+        "contactLead": { "type": "string", "maxLength": 360 },
+        "footerNote": { "type": "string", "maxLength": 120 },
+        "showHighlights": { "type": "boolean" },
+        "showExperience": { "type": "boolean" },
+        "showWarehouseBanner": { "type": "boolean" },
+        "showSkills": { "type": "boolean" },
+        "showEducation": { "type": "boolean" },
+        "showLanguages": { "type": "boolean" },
+        "showContact": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "brandLabel",
+        "tagline",
+        "location",
+        "ageLabel",
+        "summary",
+        "heroImageUrl",
+        "warehouseImageUrl",
+        "warehouseCaption",
+        "email",
+        "primaryPhone",
+        "secondaryPhone",
+        "contactHeading",
+        "contactLead",
+        "footerNote",
+        "showHighlights",
+        "showExperience",
+        "showWarehouseBanner",
+        "showSkills",
+        "showEducation",
+        "showLanguages",
+        "showContact",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "Highlight": {
+      "title": "Highlight",
+      "description": "Key metric or capability callout shown in the strip beneath the hero section.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["value", "title", "subtitle", "order", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Work experience role displayed on the portfolio timeline, supporting split two-column or bullet layout.",
+      "type": "object",
+      "properties": {
+        "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "layoutMode": { "type": "string", "enum": ["split", "bullets"] },
+        "splitLeftTitle": { "type": "string", "maxLength": 80 },
+        "splitLeftBody": { "type": "string", "maxLength": 800 },
+        "splitRightTitle": { "type": "string", "maxLength": 80 },
+        "splitRightBody": { "type": "string", "maxLength": 800 },
+        "bullets": { "type": "array", "description": "Up to 10 concise bullet strings." },
+        "order": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "company",
+        "location",
+        "role",
+        "period",
+        "layoutMode",
+        "splitLeftTitle",
+        "splitLeftBody",
+        "splitRightTitle",
+        "splitRightBody",
+        "bullets",
+        "order",
+        "visible",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Individual skill or tool grouped under procurement, warehouse, or sales.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "context": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["procurement", "warehouse", "sales"] },
+        "order": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "context", "category", "order", "visible", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "Academic background entry shown in the education section.",
+      "type": "object",
+      "properties": {
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "period": { "type": "string", "maxLength": 60 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["institution", "period", "detail", "order", "visible", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Language": {
+      "title": "Language",
+      "description": "Spoken/written language proficiency entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "proficiency": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "order": { "type": "number" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "proficiency", "order", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Visitor contact message submitted through the public portfolio form. Contains PII and is readable only by Studio Desk owners.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "senderContact": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "senderContact", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public portfolio site configuration (singleton doc id: main)."
+    },
+    "/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/Highlight" },
+      "description": "Public hero highlights strip entries."
+    },
+    "/experiences/{expId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Public work experience entries."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Public skills and tools entries."
+    },
+    "/education/{eduId}": {
+      "schema": { "$ref": "#/entities/Education" },
+      "description": "Public education entries."
+    },
+    "/languages/{langId}": {
+      "schema": { "$ref": "#/entities/Language" },
+      "description": "Public languages entries."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Private visitor inquiries inbox (public create only, owner read/update/delete)."
+    }
+  }
+}

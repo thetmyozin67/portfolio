@@ -1,0 +1,361 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Studio Desk owner check (requires verified email matching bootstrapped owners)
+    function isDeskOwner() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'osai2552@gmail.com' ||
+        request.auth.token.email == 'thetmyozin330@gmail.com'
+      );
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidRequiredString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/[a-zA-Z0-9_\\-/\\.]+$')
+      );
+    }
+
+    // ---- Entity Validation Blueprints ----
+    function isValidSiteConfig(data) {
+      return isValidRequiredString(data.name, 1, 100)
+        && isValidRequiredString(data.brandLabel, 1, 60)
+        && isValidRequiredString(data.tagline, 1, 160)
+        && isValidRequiredString(data.location, 1, 120)
+        && isValidOptionalString(data.ageLabel, 40)
+        && isValidRequiredString(data.summary, 1, 1000)
+        && isValidSafeUrl(data.heroImageUrl, 500)
+        && isValidSafeUrl(data.warehouseImageUrl, 500)
+        && isValidOptionalString(data.warehouseCaption, 240)
+        && isValidOptionalString(data.email, 120)
+        && isValidOptionalString(data.primaryPhone, 40)
+        && isValidOptionalString(data.secondaryPhone, 40)
+        && isValidOptionalString(data.contactHeading, 100)
+        && isValidOptionalString(data.contactLead, 360)
+        && isValidOptionalString(data.footerNote, 120)
+        && data.showHighlights is bool
+        && data.showExperience is bool
+        && data.showWarehouseBanner is bool
+        && data.showSkills is bool
+        && data.showEducation is bool
+        && data.showLanguages is bool
+        && data.showContact is bool
+        && isValidRequiredString(data.updatedByUid, 1, 128)
+        && data.updatedByUid == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactSiteConfigKeys(data) {
+      let keys = [
+        'name', 'brandLabel', 'tagline', 'location', 'ageLabel', 'summary',
+        'heroImageUrl', 'warehouseImageUrl', 'warehouseCaption',
+        'email', 'primaryPhone', 'secondaryPhone',
+        'contactHeading', 'contactLead', 'footerNote',
+        'showHighlights', 'showExperience', 'showWarehouseBanner',
+        'showSkills', 'showEducation', 'showLanguages', 'showContact',
+        'updatedByUid', 'updatedAt'
+      ];
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    function isValidHighlight(data) {
+      return isValidRequiredString(data.value, 1, 40)
+        && isValidRequiredString(data.title, 1, 80)
+        && isValidOptionalString(data.subtitle, 100)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExperience(data) {
+      return isValidRequiredString(data.company, 1, 120)
+        && isValidOptionalString(data.location, 80)
+        && isValidRequiredString(data.role, 1, 120)
+        && isValidRequiredString(data.period, 1, 60)
+        && data.layoutMode in ['split', 'bullets']
+        && isValidOptionalString(data.splitLeftTitle, 80)
+        && isValidOptionalString(data.splitLeftBody, 800)
+        && isValidOptionalString(data.splitRightTitle, 80)
+        && isValidOptionalString(data.splitRightBody, 800)
+        && data.bullets is list
+        && data.bullets.size() <= 10
+        && (data.bullets.size() == 0 || (data.bullets[0] is string && data.bullets[0].size() <= 400))
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.visible is bool
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data) {
+      return isValidRequiredString(data.name, 1, 80)
+        && isValidOptionalString(data.context, 120)
+        && data.category in ['procurement', 'warehouse', 'sales']
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.visible is bool
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEducation(data) {
+      return isValidRequiredString(data.institution, 1, 160)
+        && isValidOptionalString(data.period, 60)
+        && isValidOptionalString(data.detail, 300)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.visible is bool
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLanguage(data) {
+      return isValidRequiredString(data.name, 1, 60)
+        && isValidRequiredString(data.proficiency, 1, 60)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && isValidRequiredString(data.ownerUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return isValidRequiredString(data.senderName, 2, 100)
+        && isValidRequiredString(data.senderContact, 3, 120)
+        && isValidRequiredString(data.message, 5, 1500)
+        && data.status in ['new', 'reviewed', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Portfolio Site Config (public read, owner write) ----
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+
+      allow create: if isDeskOwner()
+        && isValidId(configId)
+        && configId == 'main'
+        && hasExactSiteConfigKeys(incoming())
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(configId)
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'brandLabel', 'tagline', 'location', 'ageLabel', 'summary',
+          'heroImageUrl', 'warehouseImageUrl', 'warehouseCaption',
+          'email', 'primaryPhone', 'secondaryPhone',
+          'contactHeading', 'contactLead', 'footerNote',
+          'showHighlights', 'showExperience', 'showWarehouseBanner',
+          'showSkills', 'showEducation', 'showLanguages', 'showContact',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if isDeskOwner() && isValidId(configId) && configId == 'main';
+    }
+
+    // ---- Highlights (public read, owner write) ----
+    match /highlights/{highlightId} {
+      allow get: if isValidId(highlightId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(highlightId)
+        && incoming().keys().hasAll(['value', 'title', 'subtitle', 'order', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['value', 'title', 'subtitle', 'order', 'ownerUid', 'createdAt', 'updatedAt'])
+        && isValidHighlight(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(highlightId)
+        && isValidHighlight(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['value', 'title', 'subtitle', 'order', 'updatedAt']);
+
+      allow delete: if isDeskOwner() && isValidId(highlightId);
+    }
+
+    // ---- Experiences (public read, owner write) ----
+    match /experiences/{expId} {
+      allow get: if isValidId(expId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(expId)
+        && incoming().keys().hasAll([
+          'company', 'location', 'role', 'period', 'layoutMode',
+          'splitLeftTitle', 'splitLeftBody', 'splitRightTitle', 'splitRightBody',
+          'bullets', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'company', 'location', 'role', 'period', 'layoutMode',
+          'splitLeftTitle', 'splitLeftBody', 'splitRightTitle', 'splitRightBody',
+          'bullets', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidExperience(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(expId)
+        && isValidExperience(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'company', 'location', 'role', 'period', 'layoutMode',
+          'splitLeftTitle', 'splitLeftBody', 'splitRightTitle', 'splitRightBody',
+          'bullets', 'order', 'visible', 'updatedAt'
+        ]);
+
+      allow delete: if isDeskOwner() && isValidId(expId);
+    }
+
+    // ---- Skills (public read, owner write) ----
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(skillId)
+        && incoming().keys().hasAll(['name', 'context', 'category', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'context', 'category', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'])
+        && isValidSkill(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(skillId)
+        && isValidSkill(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'context', 'category', 'order', 'visible', 'updatedAt']);
+
+      allow delete: if isDeskOwner() && isValidId(skillId);
+    }
+
+    // ---- Education (public read, owner write) ----
+    match /education/{eduId} {
+      allow get: if isValidId(eduId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(eduId)
+        && incoming().keys().hasAll(['institution', 'period', 'detail', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['institution', 'period', 'detail', 'order', 'visible', 'ownerUid', 'createdAt', 'updatedAt'])
+        && isValidEducation(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(eduId)
+        && isValidEducation(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['institution', 'period', 'detail', 'order', 'visible', 'updatedAt']);
+
+      allow delete: if isDeskOwner() && isValidId(eduId);
+    }
+
+    // ---- Languages (public read, owner write) ----
+    match /languages/{langId} {
+      allow get: if isValidId(langId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isDeskOwner()
+        && isValidId(langId)
+        && incoming().keys().hasAll(['name', 'proficiency', 'order', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'proficiency', 'order', 'ownerUid', 'createdAt', 'updatedAt'])
+        && isValidLanguage(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(langId)
+        && isValidLanguage(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'proficiency', 'order', 'updatedAt']);
+
+      allow delete: if isDeskOwner() && isValidId(langId);
+    }
+
+    // ---- Visitor Inquiries Inbox (public create with strict validation; owner-only read/update/delete) ----
+    match /inquiries/{inquiryId} {
+      allow get: if isDeskOwner() && isValidId(inquiryId);
+      allow list: if isDeskOwner() && resource.data.status in ['new', 'reviewed', 'archived'];
+
+      allow create: if isValidId(inquiryId)
+        && incoming().keys().hasAll(['senderName', 'senderContact', 'message', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['senderName', 'senderContact', 'message', 'status', 'createdAt', 'updatedAt'])
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isDeskOwner()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().senderName == existing().senderName
+        && incoming().senderContact == existing().senderContact
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isDeskOwner() && isValidId(inquiryId);
+    }
+  }
+}

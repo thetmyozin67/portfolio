@@ -1,0 +1,329 @@
+export type SkillCategory = 'procurement' | 'warehouse' | 'sales';
+export type ExperienceLayout = 'split' | 'bullets';
+export type InquiryStatus = 'new' | 'reviewed' | 'archived';
+
+export const USER_PORTRAIT_PATH = '/assets/aistudio/profile_08a72984.jpg';
+export const DEFAULT_DESK_IMAGE = '/src/assets/images/hero_operations_desk_1798172661872.jpg';
+export const DEFAULT_WAREHOUSE_IMAGE = '/src/assets/images/warehouse_dispatch_aisle_1798172662560.jpg';
+
+export const IMAGE_PRESETS = [
+  { label: 'My Portrait', url: USER_PORTRAIT_PATH },
+  { label: 'Operations Desk', url: DEFAULT_DESK_IMAGE },
+  { label: 'Warehouse Aisle', url: DEFAULT_WAREHOUSE_IMAGE },
+] as const;
+
+export const FIELD_LIMITS = {
+  name: 100,
+  brandLabel: 60,
+  tagline: 160,
+  location: 120,
+  ageLabel: 40,
+  summary: 1000,
+  url: 500,
+  warehouseCaption: 240,
+  email: 120,
+  phone: 40,
+  contactHeading: 100,
+  contactLead: 360,
+  footerNote: 120,
+  highlightValue: 40,
+  highlightTitle: 80,
+  highlightSubtitle: 100,
+  company: 120,
+  expLocation: 80,
+  role: 120,
+  period: 60,
+  splitTitle: 80,
+  splitBody: 800,
+  bullet: 400,
+  maxBullets: 10,
+  skillName: 80,
+  skillContext: 120,
+  institution: 160,
+  eduDetail: 300,
+  langName: 60,
+  langProficiency: 60,
+  senderName: 100,
+  senderContact: 120,
+  message: 1500,
+} as const;
+
+export interface SiteConfig {
+  name: string;
+  brandLabel: string;
+  tagline: string;
+  location: string;
+  ageLabel: string;
+  summary: string;
+  heroImageUrl: string;
+  warehouseImageUrl: string;
+  warehouseCaption: string;
+  email: string;
+  primaryPhone: string;
+  secondaryPhone: string;
+  contactHeading: string;
+  contactLead: string;
+  footerNote: string;
+  showHighlights: boolean;
+  showExperience: boolean;
+  showWarehouseBanner: boolean;
+  showSkills: boolean;
+  showEducation: boolean;
+  showLanguages: boolean;
+  showContact: boolean;
+  updatedByUid?: string;
+  updatedAt?: unknown;
+}
+
+export interface HighlightItem {
+  id: string;
+  value: string;
+  title: string;
+  subtitle: string;
+  order: number;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ExperienceItem {
+  id: string;
+  company: string;
+  location: string;
+  role: string;
+  period: string;
+  layoutMode: ExperienceLayout;
+  splitLeftTitle: string;
+  splitLeftBody: string;
+  splitRightTitle: string;
+  splitRightBody: string;
+  bullets: string[];
+  order: number;
+  visible: boolean;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface SkillItem {
+  id: string;
+  name: string;
+  context: string;
+  category: SkillCategory;
+  order: number;
+  visible: boolean;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface EducationItem {
+  id: string;
+  institution: string;
+  period: string;
+  detail: string;
+  order: number;
+  visible: boolean;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LanguageItem {
+  id: string;
+  name: string;
+  proficiency: string;
+  order: number;
+  ownerUid?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface InquiryItem {
+  id: string;
+  senderName: string;
+  senderContact: string;
+  message: string;
+  status: InquiryStatus;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export interface PortfolioData {
+  config: SiteConfig;
+  highlights: HighlightItem[];
+  experiences: ExperienceItem[];
+  skills: SkillItem[];
+  education: EducationItem[];
+  languages: LanguageItem[];
+  isFromDatabase: boolean;
+}
+
+export const SKILL_CATEGORY_META: Record<
+  SkillCategory,
+  { label: string; title: string; description: string }
+> = {
+  procurement: {
+    label: 'Procurement & ERP',
+    title: 'Procurement & Inventory',
+    description:
+      'Sourcing dependable suppliers, maintaining budget discipline, and keeping accurate daily supply logs.',
+  },
+  warehouse: {
+    label: 'Warehouse & QC',
+    title: 'Warehouse & Quality Control',
+    description:
+      'Checking incoming shipments thoroughly so branch stores receive accurate, compliant inventory.',
+  },
+  sales: {
+    label: 'Sales & Office',
+    title: 'Sales & Productivity',
+    description:
+      'Building lasting partner relationships in competitive territories backed by structured reporting tools.',
+  },
+};
+
+export const DEFAULT_SITE_CONFIG: SiteConfig = {
+  name: 'U Thet Myo Zin',
+  brandLabel: 'U Thet Myo Zin',
+  tagline: 'Office Supply Admin | Warehouse Operations | Field Sales',
+  location: 'Thamine, Yangon Region, Myanmar',
+  ageLabel: '24 years old',
+  summary:
+    'Detail-oriented and versatile operations and sales professional experienced in budget-conscious supplier sourcing, Odoo ERP and Google Sheets inventory management, quality control (QC), and building strong business relationships.',
+  heroImageUrl: USER_PORTRAIT_PATH,
+  warehouseImageUrl: DEFAULT_WAREHOUSE_IMAGE,
+  warehouseCaption:
+    'Structured inventory control, supplier accountability, and accurate branch dispatch documentation.',
+  email: 'thetmyozin330@gmail.com',
+  primaryPhone: '09-99 718 888 23',
+  secondaryPhone: '09-756 316 032',
+  contactHeading: 'Reach out directly',
+  contactLead:
+    'Available for roles and inquiries in office supply administration, warehouse operations, procurement, and field sales. Click any detail below to copy or send a quick message.',
+  footerNote: '© 2026 U Thet Myo Zin · Thamine, Yangon Region, Myanmar',
+  showHighlights: true,
+  showExperience: true,
+  showWarehouseBanner: true,
+  showSkills: true,
+  showEducation: true,
+  showLanguages: true,
+  showContact: true,
+};
+
+export const DEFAULT_HIGHLIGHTS: HighlightItem[] = [
+  {
+    id: 'hl-subdealers',
+    value: '15',
+    title: 'Sub-Dealers Onboarded',
+    subtitle: 'Y Agro Solution Co., Ltd',
+    order: 0,
+  },
+  {
+    id: 'hl-erp',
+    value: 'Odoo ERP',
+    title: '& Google Sheets',
+    subtitle: 'Daily purchase & supply data',
+    order: 1,
+  },
+  {
+    id: 'hl-qc',
+    value: 'QC & Dispatch',
+    title: 'Accuracy-First Flow',
+    subtitle: 'Inspections, returns & branch logs',
+    order: 2,
+  },
+  {
+    id: 'hl-lang',
+    value: 'Bilingual',
+    title: 'Myanmar & English',
+    subtitle: 'Native · Intermediate',
+    order: 3,
+  },
+];
+
+export const DEFAULT_EXPERIENCES: ExperienceItem[] = [
+  {
+    id: 'exp-c4e',
+    company: 'C4E',
+    location: 'Yangon',
+    role: 'Office Supply Admin & Warehouse Staff',
+    period: 'Present',
+    layoutMode: 'split',
+    splitLeftTitle: 'Office Supply Admin',
+    splitLeftBody:
+      'Sourced and coordinated directly with suppliers to procure quality office supplies at competitive, budget-friendly prices. Managed records, purchase tracking, and daily supply data using Odoo ERP and Google Sheets.',
+    splitRightTitle: 'Warehouse Staff',
+    splitRightBody:
+      'Performed QC inspections on incoming goods delivered by suppliers. Logged quality-compliant items into inventory, reported defective items for exchange/return, and dispatched requested items to branch stores with accurate documentation to prevent stock errors.',
+    bullets: [],
+    order: 0,
+    visible: true,
+  },
+  {
+    id: 'exp-y-agro',
+    company: 'Y Agro Solution Co., Ltd',
+    location: 'Field Territory',
+    role: 'Field Sales Representative',
+    period: 'Dec 2023 – Jan 2025',
+    layoutMode: 'bullets',
+    splitLeftTitle: '',
+    splitLeftBody: '',
+    splitRightTitle: '',
+    splitRightBody: '',
+    bullets: [
+      'Consistently met monthly sales targets and onboarded 15 new sub-dealers in competitive territories.',
+      'Built strong customer trust and long-term relationships through effective communication and negotiation.',
+    ],
+    order: 1,
+    visible: true,
+  },
+];
+
+export const DEFAULT_SKILLS: SkillItem[] = [
+  { id: 'sk-sourcing', name: 'Supplier Sourcing', context: 'Direct vendor coordination', category: 'procurement', order: 0, visible: true },
+  { id: 'sk-negotiation', name: 'Price Negotiation', context: 'Cost-effective purchasing', category: 'procurement', order: 1, visible: true },
+  { id: 'sk-budget', name: 'Budget Control', context: 'Competitive supply planning', category: 'procurement', order: 2, visible: true },
+  { id: 'sk-odoo', name: 'Odoo ERP', context: 'Records & purchase tracking', category: 'procurement', order: 3, visible: true },
+  { id: 'sk-sheets', name: 'Google Sheets', context: 'Daily supply data & reporting', category: 'procurement', order: 4, visible: true },
+  { id: 'sk-qc', name: 'Quality Control (QC)', context: 'Incoming delivery inspection', category: 'warehouse', order: 5, visible: true },
+  { id: 'sk-dispatch', name: 'Branch Dispatch', context: 'Verified stock documentation', category: 'warehouse', order: 6, visible: true },
+  { id: 'sk-returns', name: 'Return/Exchange Reporting', context: 'Defect tracking & resolution', category: 'warehouse', order: 7, visible: true },
+  { id: 'sk-field-sales', name: 'Field Sales', context: 'Territory & target execution', category: 'sales', order: 8, visible: true },
+  { id: 'sk-client-relations', name: 'Client Relations', context: 'Long-term trust & retention', category: 'sales', order: 9, visible: true },
+  { id: 'sk-ms-office', name: 'Microsoft Office', context: 'Word, Excel, PowerPoint', category: 'sales', order: 10, visible: true },
+];
+
+export const DEFAULT_EDUCATION: EducationItem[] = [
+  {
+    id: 'edu-yau',
+    institution: 'Yezin Agricultural University',
+    period: '2017–2019',
+    detail: 'Completed Second Year Credits (Paused studies in Third Year).',
+    order: 0,
+    visible: true,
+  },
+  {
+    id: 'edu-highschool',
+    institution: 'High School Graduation',
+    period: 'Matriculation Passed',
+    detail: '',
+    order: 1,
+    visible: true,
+  },
+];
+
+export const DEFAULT_LANGUAGES: LanguageItem[] = [
+  { id: 'lang-mm', name: 'Myanmar', proficiency: 'Native', order: 0 },
+  { id: 'lang-en', name: 'English', proficiency: 'Intermediate', order: 1 },
+];
+
+export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
+  config: DEFAULT_SITE_CONFIG,
+  highlights: DEFAULT_HIGHLIGHTS,
+  experiences: DEFAULT_EXPERIENCES,
+  skills: DEFAULT_SKILLS,
+  education: DEFAULT_EDUCATION,
+  languages: DEFAULT_LANGUAGES,
+  isFromDatabase: false,
+};
